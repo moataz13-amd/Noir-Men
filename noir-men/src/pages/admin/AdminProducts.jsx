@@ -191,7 +191,7 @@ export function AdminProductForm({ product }) {
       compareAt: form.compareAt ? Number(form.compareAt) : 0,
       stock: Number(form.stock) || 0,
       sku: form.sku.trim(),
-      blurb: form.blurb.trim() || 'A signature NOIR MEN garment.',
+      blurb: form.blurb.trim() || 'A signature BASE garment.',
       fabric: form.fabric.trim() || 'Atelier Natural Fiber',
       weight: form.weight.trim() || 'Midweight',
       fit: product?.fit || 'Tailored Modern Fit',

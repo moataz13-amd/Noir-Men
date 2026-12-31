@@ -70,7 +70,7 @@ export function ShopPage({ category = '' }) {
         <div className="page-head" style={{ paddingTop: 8 }}>
           <h1 className="page-title">{pageTitle}</h1>
           <p className="page-sub">
-            {meta ? meta.blurb : 'Every NOIR MEN piece, curated by weight, construction, and silhouette.'}
+            {meta ? meta.blurb : 'Every BASE piece, curated by weight, construction, and silhouette.'}
           </p>
         </div>
       </div>

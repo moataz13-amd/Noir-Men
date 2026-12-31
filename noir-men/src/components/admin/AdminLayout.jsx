@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import {
+  BrandLogo,
   IconArrowLeft,
   IconBag,
   IconClose,
@@ -87,10 +88,10 @@ export default function AdminLayout() {
       <aside className={`admin-side ${open ? 'open' : ''}`}>
         <div className="admin-logo" style={{ justifyContent: 'space-between' }}>
           <div className="flex-center" style={{ gap: 12 }}>
-            <span className="mark">N</span>
+            <span className="mark">B</span>
             <span>
-              <b>NOIR MEN</b>
-              <small>Atelier Console</small>
+              <BrandLogo height={14} />
+              <small style={{ marginTop: 4, display: 'block' }}>بيز · Atelier Console</small>
             </span>
           </div>
           <button type="button" className="drawer-close admin-menu-btn" onClick={() => setOpen(false)} aria-label="Close sidebar">

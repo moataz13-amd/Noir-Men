@@ -7,6 +7,7 @@ import { CATEGORIES } from '../../data/catalog';
 import { isEmail, money } from '../../utils/helpers';
 import { Button, Modal, Qty } from '../ui/UI';
 import {
+  BrandLogo,
   IconArrowRight,
   IconBag,
   IconCheck,
@@ -62,8 +63,8 @@ export function Header() {
           <button className="nm-icobtn bur" onClick={() => setMenuOpen(true)} aria-label="Open menu">
             <IconMenu />
           </button>
-          <Link to="/" className="nm-logo" aria-label="NOIR MEN Home">
-            NOIR&nbsp;<b>MEN</b>
+          <Link to="/" className="nm-logo" aria-label="BASE - بيز Home">
+            <BrandLogo height={22} />
           </Link>
 
           <nav className="nm-nav" aria-label="Main navigation">
@@ -100,7 +101,7 @@ export function Header() {
               aria-label={customer ? 'Account' : 'Sign in'}
               title={customer ? customer.name : 'Sign in'}
             >
-              {customer ? <span className="nm-avatar-pill">{initials || 'NM'}</span> : <IconUser />}
+              {customer ? <span className="nm-avatar-pill">{initials || 'BS'}</span> : <IconUser />}
             </Link>
             <button className="nm-icobtn" onClick={() => setCartOpen(true)} aria-label="Shopping bag">
               <IconBag />
@@ -174,8 +175,8 @@ function MobileMenu({ open, onClose, onNav }) {
   return (
     <div className={`m-menu ${open ? 'open' : ''}`} aria-hidden={!open}>
       <div className="m-menu-head">
-        <Link to="/" className="nm-logo" onClick={onClose}>
-          NOIR&nbsp;<b>MEN</b>
+        <Link to="/" className="nm-logo" onClick={onClose} aria-label="BASE - بيز Home">
+          <BrandLogo height={20} />
         </Link>
         <button className="drawer-close" onClick={onClose} aria-label="Close menu">
           <IconClose />
@@ -421,7 +422,7 @@ export function Footer() {
     if (!email.trim()) return setNlErr('Enter your email');
     if (!isEmail(email)) return setNlErr('Enter a valid email');
     setNlErr('');
-    notify('Subscribed — welcome to the NOIR private list');
+    notify('Subscribed — welcome to the BASE private list');
     setEmail('');
   };
   return (
@@ -430,16 +431,16 @@ export function Footer() {
         <div className="footer-inner">
           <div>
             <div className="footer-brand">
-              NOIR<b>MEN</b>
+              <BrandLogo height={26} />
             </div>
             <p className="footer-tag">
-              Architectural menswear in heavyweight natural fibers. Designed for daily permanence.
+              BASE - بيز · Architectural menswear in heavyweight natural fibers. Designed for daily permanence.
             </p>
             <div className="flex-center" style={{ gap: 16 }}>
-              <button type="button" className="btn-text" onClick={() => notify('@noirmen on Instagram', 'muted')}>
+              <button type="button" className="btn-text" onClick={() => notify('@basemen on Instagram', 'muted')}>
                 Instagram
               </button>
-              <button type="button" className="btn-text" onClick={() => notify('@noirmen on TikTok', 'muted')}>
+              <button type="button" className="btn-text" onClick={() => notify('@basemen on TikTok', 'muted')}>
                 TikTok
               </button>
               <Link to="/admin" className="btn-text">
@@ -490,7 +491,7 @@ export function Footer() {
           <div className="footer-col">
             <h4>The Private List</h4>
             <p className="muted small" style={{ marginBottom: 16 }}>
-              Receive early access to seasonal drops and use code <b>NOIR10</b> for 10% off.
+              Receive early access to seasonal drops and use code <b>BASE10</b> for 10% off.
             </p>
             <form className="nl" onSubmit={subscribe} noValidate>
               <input
@@ -515,7 +516,7 @@ export function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 {storeSettings.storeName || 'NOIR MEN'}. All rights reserved.</span>
+          <span>© 2026 {storeSettings.storeName || 'BASE - بيز'}. All rights reserved.</span>
           <span>Visa · Mastercard · Amex · PayPal · Apple Pay</span>
         </div>
       </div>

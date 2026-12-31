@@ -20,7 +20,7 @@ export const MOCK_CUSTOMERS = [
 ];
 
 export const MOCK_COUPONS = [
-  { code: 'NOIR10', type: 'Percent', value: 10, uses: 34, max: 200, expires: '2026-12-31', active: true },
+  { code: 'BASE10', type: 'Percent', value: 10, uses: 34, max: 200, expires: '2026-12-31', active: true },
   { code: 'WELCOME15', type: 'Percent', value: 15, uses: 120, max: 500, expires: '2026-12-31', active: true },
   { code: 'FLAT50', type: 'Fixed', value: 50, uses: 18, max: 50, expires: '2026-10-15', active: true },
   { code: 'AUTUMN25', type: 'Percent', value: 25, uses: 0, max: 100, expires: '2026-10-31', active: false },

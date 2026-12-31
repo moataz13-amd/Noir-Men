@@ -96,10 +96,10 @@ export function AdminSettings() {
 }
 
 const INITIAL_STAFF = [
-  { id: 1, name: 'Anika Patel', email: 'anika@noirmen.com', role: 'Admin', status: 'Active', lastActive: '2026-12-27' },
-  { id: 2, name: 'Liam Chen', email: 'liam@noirmen.com', role: 'Editor', status: 'Active', lastActive: '2026-12-26' },
-  { id: 3, name: 'Maya Johnson', email: 'maya@noirmen.com', role: 'Contributor', status: 'Pending', lastActive: '' },
-  { id: 4, name: 'Omar Farah', email: 'omar@noirmen.com', role: 'Viewer', status: 'Active', lastActive: '2026-12-25' },
+  { id: 1, name: 'Anika Patel', email: 'anika@basemen.com', role: 'Admin', status: 'Active', lastActive: '2026-12-27' },
+  { id: 2, name: 'Liam Chen', email: 'liam@basemen.com', role: 'Editor', status: 'Active', lastActive: '2026-12-26' },
+  { id: 3, name: 'Maya Johnson', email: 'maya@basemen.com', role: 'Contributor', status: 'Pending', lastActive: '' },
+  { id: 4, name: 'Omar Farah', email: 'omar@basemen.com', role: 'Viewer', status: 'Active', lastActive: '2026-12-25' },
 ];
 
 export function AdminUsers() {
@@ -192,7 +192,7 @@ export function AdminUsers() {
           </div>
           <div className="field">
             <label className="field-label">Email</label>
-            <input className="input" type="email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} placeholder="tariq@noirmen.com" />
+            <input className="input" type="email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} placeholder="tariq@basemen.com" />
           </div>
           <div className="field">
             <label className="field-label">Role</label>

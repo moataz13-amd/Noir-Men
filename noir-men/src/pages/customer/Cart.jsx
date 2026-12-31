@@ -122,7 +122,7 @@ export default function CartPage() {
             <form className="coupon-inner" onSubmit={redeem}>
               <input
                 className="input"
-                placeholder="Promo code (try NOIR10)"
+                placeholder="Promo code (try BASE10)"
                 value={code}
                 onChange={(e) => {
                   setCode(e.target.value.toUpperCase());

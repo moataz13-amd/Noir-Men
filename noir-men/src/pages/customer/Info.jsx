@@ -30,19 +30,19 @@ export function PageShell({ title, sub, children, crumb }) {
 
 export function AboutPage() {
   return (
-    <PageShell title="The NOIR Atelier" sub="Architectural menswear, quietly obsessed with textile weight and permanence.">
+    <PageShell title="The BASE Atelier" sub="Architectural menswear, quietly obsessed with textile weight and permanence.">
       <section className="ed-grid section-tight">
         <div className="ed-media">
           <img
             src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=80"
-            alt="NOIR MEN editorial"
+            alt="BASE - بيز editorial"
           />
         </div>
         <div className="ed-info">
           <div className="kicker">Our Philosophy</div>
           <h2 className="ed-title">We build uniforms, not seasonal noise.</h2>
           <p className="ed-body">
-            NOIR MEN began with a single discipline: remove the unnecessary logos, inflate the fabric weight,
+            BASE (بيز) began with a single discipline: remove the unnecessary logos, inflate the fabric weight,
             and tailor every seam for a man who dresses intentionally every morning.
           </p>
           <p className="ed-body">
@@ -105,7 +105,7 @@ export function ContactPage() {
             <span className="ci-ico"><IconMail /></span>
             <div>
               <div className="ci-title">Concierge Email</div>
-              <div className="ci-sub">{storeSettings.email || 'support@noirmen.com'}</div>
+              <div className="ci-sub">{storeSettings.email || 'support@basemen.com'}</div>
             </div>
           </div>
           <div className="contact-item">
@@ -257,11 +257,11 @@ export function LegalPage({ title }) {
       <section className="section-tight" style={{ maxWidth: 720 }}>
         <p className="muted">Last updated: December 2026.</p>
         <p className="mt-2">
-          NOIR MEN operates this storefront experience locally in your browser. No real payment charges occur and
+          BASE - بيز operates this storefront experience locally in your browser. No real payment charges occur and
           client orders, wishlists, and preferences remain stored securely on your device.
         </p>
         <p className="mt-2">
-          Editorial imagery and garment specifications represent the NOIR MEN Fall / Winter 26 collection showcase.
+          Editorial imagery and garment specifications represent the BASE Fall / Winter 26 collection showcase.
         </p>
       </section>
     </PageShell>

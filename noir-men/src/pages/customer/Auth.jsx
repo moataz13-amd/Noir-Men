@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { Button } from '../../components/ui/UI';
+import { BrandLogo } from '../../components/ui/Icons';
 import { isEmail } from '../../utils/helpers';
 
 export default function AuthPage() {
@@ -79,7 +80,7 @@ export default function AuthPage() {
       title={mode === 'register' ? 'Create your account' : 'Welcome back'}
       sub={
         mode === 'register'
-          ? 'Join the NOIR MEN atelier for saved measurements, wishlists, and private drops.'
+          ? 'Join the BASE atelier for saved measurements, wishlists, and private drops.'
           : 'Sign in to track orders, manage your profile, and check out faster.'
       }
     >
@@ -149,7 +150,7 @@ export default function AuthPage() {
           block
           className="mt-2"
           onClick={() => {
-            login('Karim Mansour', 'karim@noirmen.com');
+            login('Karim Mansour', 'karim@basemen.com');
             navigate('/account');
           }}
         >
@@ -164,7 +165,7 @@ export default function AuthPage() {
           </>
         ) : (
           <>
-            New to NOIR MEN? <Link to="/register">Create an account</Link>
+            New to BASE? <Link to="/register">Create an account</Link>
           </>
         )}
       </p>
@@ -177,8 +178,8 @@ function AuthShell({ title, sub, children }) {
     <div className="auth-wrap">
       <div className="auth-card">
         <div className="mb-3" style={{ textAlign: 'center' }}>
-          <div className="nm-logo" style={{ fontSize: 34, justifyContent: 'center' }}>
-            NOIR<b>MEN</b>
+          <div className="nm-logo" style={{ justifyContent: 'center' }}>
+            <BrandLogo height={26} />
           </div>
           <h2 className="mt-2" style={{ fontFamily: 'var(--nm-serif)', fontWeight: 400, fontSize: 28 }}>
             {title}

@@ -28,7 +28,7 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useLocalStorage('nm_cart', []);
   const [wishlist, setWishlist] = useLocalStorage('nm_wishlist', []);
   const [recent, setRecent] = useLocalStorage('nm_recent', []);
-  const [coupons, setCoupons] = useLocalStorage('nm_coupons', MOCK_COUPONS);
+  const [coupons, setCoupons] = useLocalStorage('base_coupons_v1', MOCK_COUPONS);
   const [appliedCouponCode, setAppliedCouponCode] = useLocalStorage('nm_applied_coupon', '');
   const [orders, setOrders] = useLocalStorage('nm_orders_v2', MOCK_ORDERS);
   const [customer, setCustomer] = useLocalStorage('nm_customer', null);
@@ -39,10 +39,10 @@ export function StoreProvider({ children }) {
     zip: '11211',
     country: 'Egypt',
   });
-  const [storeSettings, setStoreSettings] = useLocalStorage('nm_settings_v2', {
-    storeName: 'NOIR MEN',
+  const [storeSettings, setStoreSettings] = useLocalStorage('base_settings_v1', {
+    storeName: 'BASE - بيز',
     tagline: 'Premium Menswear',
-    email: 'support@noirmen.com',
+    email: 'support@basemen.com',
     phone: '+1 (212) 555-0198',
     address: '245 Greene Street, New York, NY 10003',
     currency: 'EGP',

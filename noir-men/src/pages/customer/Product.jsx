@@ -212,77 +212,144 @@ export default function ProductPage() {
       </section>
 
       {/* ---- REVIEWS & WRITE REVIEW ---- */}
-      <section className="section-tight" style={{ borderTop: '1px solid var(--nm-line)' }}>
-        <div className="section-head">
+      <section className="section-tight reviews-section">
+        <div className="section-head" style={{ marginBottom: 32 }}>
           <div>
             <div className="sec-kicker">Verified Feedback</div>
             <h2 className="sec-title" style={{ fontSize: 32 }}>Client Reviews</h2>
           </div>
-          <Rating value={avgRating} count={approvedReviews.length} />
+          <div className="reviews-head-meta">
+            <Rating value={approvedReviews.length ? avgRating : 0} />
+            <span className="muted small">
+              {approvedReviews.length
+                ? `${avgRating.toFixed(1)} average · ${approvedReviews.length} ${approvedReviews.length === 1 ? 'review' : 'reviews'}`
+                : 'No reviews yet'}
+            </span>
+          </div>
         </div>
 
         <div className="reviews-grid">
-          <div>
-            {approvedReviews.length === 0 ? (
-              <p className="muted">Be the first to review this piece.</p>
-            ) : (
-              approvedReviews.map((r) => (
-                <div className="review" key={r.id}>
-                  <div className="review-head">
-                    <div className="flex-center">
-                      <Rating value={r.rating} />
-                      <span className="review-author">{r.author}</span>
-                    </div>
-                    <span className="review-date">{formatDate(r.date)}</span>
-                  </div>
-                  <div className="review-title">{r.title}</div>
-                  <p className="review-body">{r.body}</p>
+          <div className="reviews-col">
+            <div className="reviews-summary">
+              <div className="reviews-score-box">
+                <div className="reviews-score">
+                  {approvedReviews.length ? avgRating.toFixed(1) : '—'}
                 </div>
-              ))
+                <Rating value={approvedReviews.length ? avgRating : 0} />
+                <span className="faint small">
+                  {approvedReviews.length
+                    ? `Based on ${approvedReviews.length} verified ${approvedReviews.length === 1 ? 'review' : 'reviews'}`
+                    : 'Awaiting first review'}
+                </span>
+              </div>
+
+              <div className="reviews-bars" aria-label="Rating breakdown">
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = approvedReviews.filter((r) => Math.round(r.rating) === star).length;
+                  const pctBar = approvedReviews.length ? Math.round((count / approvedReviews.length) * 100) : 0;
+                  return (
+                    <div className="rbar-row" key={star}>
+                      <span className="rbar-lbl">{star} ★</span>
+                      <div className="rbar-track">
+                        <div className="rbar-fill" style={{ width: `${pctBar}%` }} />
+                      </div>
+                      <span className="rbar-cnt">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {approvedReviews.length === 0 ? (
+              <div className="reviews-empty">
+                <div className="reviews-empty-title">Be the first to review {product.name}</div>
+                <p className="muted small">
+                  Share your thoughts on sizing, fabric weight, and drape to help other clients choose their fit.
+                </p>
+              </div>
+            ) : (
+              <div className="reviews-list">
+                {approvedReviews.map((r) => {
+                  const initials = (r.author || 'C')
+                    .split(' ')
+                    .filter(Boolean)
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+                  return (
+                    <article className="review-card" key={r.id}>
+                      <div className="review-head">
+                        <div className="review-author-wrap">
+                          <span className="review-avatar" aria-hidden="true">{initials}</span>
+                          <div>
+                            <div className="flex-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+                              <span className="review-author">{r.author}</span>
+                              <span className="review-verified">Verified Client</span>
+                            </div>
+                            <div className="review-date">{formatDate(r.date)}</div>
+                          </div>
+                        </div>
+                        <Rating value={r.rating} />
+                      </div>
+                      <h4 className="review-title">{r.title}</h4>
+                      <p className="review-body">{r.body}</p>
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </div>
 
-          <form className="card" onSubmit={submitReview} noValidate>
-            <h3 className="panel-title" style={{ fontSize: 22 }}>Write a review</h3>
+          <form className="card review-form-card" onSubmit={submitReview} noValidate>
+            <div className="review-form-head">
+              <h3 className="panel-title" style={{ fontSize: 22, marginBottom: 4 }}>Write a review</h3>
+              <p className="muted small">Tell us how this piece fits and feels.</p>
+            </div>
             <div className="field">
               <label className="field-label">Rating</label>
-              <div className="flex-center" style={{ gap: 6 }}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setRevForm({ ...revForm, rating: n })}
-                    style={{ fontSize: 20, color: n <= revForm.rating ? 'var(--nm-ink)' : 'var(--nm-line)' }}
-                    aria-label={`${n} stars`}
-                  >
-                    ★
-                  </button>
-                ))}
+              <div className="review-stars-row">
+                <div className="flex-center" style={{ gap: 6 }}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`review-star-btn ${n <= revForm.rating ? 'on' : ''}`}
+                      onClick={() => setRevForm({ ...revForm, rating: n })}
+                      aria-label={`${n} stars`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+                <span className="faint small">{revForm.rating} / 5</span>
               </div>
             </div>
-            <div className="field">
-              <label className="field-label">Your name</label>
-              <input
-                className="input"
-                value={revForm.author}
-                onChange={(e) => setRevForm({ ...revForm, author: e.target.value })}
-                placeholder="Karim A."
-              />
-            </div>
-            <div className="field">
-              <label className="field-label">Headline</label>
-              <input
-                className="input"
-                value={revForm.title}
-                onChange={(e) => setRevForm({ ...revForm, title: e.target.value })}
-                placeholder="Impressive weight and drape"
-              />
+            <div className="review-form-row">
+              <div className="field">
+                <label className="field-label">Your name</label>
+                <input
+                  className="input"
+                  value={revForm.author}
+                  onChange={(e) => setRevForm({ ...revForm, author: e.target.value })}
+                  placeholder="Karim A."
+                />
+              </div>
+              <div className="field">
+                <label className="field-label">Headline</label>
+                <input
+                  className="input"
+                  value={revForm.title}
+                  onChange={(e) => setRevForm({ ...revForm, title: e.target.value })}
+                  placeholder="Impressive weight and drape"
+                />
+              </div>
             </div>
             <div className="field">
               <label className="field-label">Review</label>
               <textarea
                 className="textarea"
-                style={{ minHeight: 90 }}
+                style={{ minHeight: 108 }}
                 value={revForm.body}
                 onChange={(e) => setRevForm({ ...revForm, body: e.target.value })}
                 placeholder="Share notes on fit, fabric feel, and sizing…"

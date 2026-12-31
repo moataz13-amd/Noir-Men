@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { useEscape, useScrollLock } from '../../hooks/useLocalStorage';
 import { useStore } from '../../context/StoreContext';
@@ -59,7 +60,7 @@ export function Modal({ open, onClose, title, size = '', children }) {
   useScrollLock(open);
   useEscape(onClose, open);
   if (!open) return null;
-  return (
+  const content = (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${size ? `modal-${size}` : ''}`} role="dialog" aria-modal="true">
         {title && (
@@ -74,6 +75,7 @@ export function Modal({ open, onClose, title, size = '', children }) {
       </div>
     </div>
   );
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
 
 /* ---------- Confirm dialog ---------- */

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { IMG } from '../../data/catalog';
 import { ProductGrid } from '../../components/product/ProductBits';
@@ -27,12 +27,12 @@ export default function Home() {
   const lookTotal = lookItems.reduce((s, p) => s + p.price, 0);
 
   const categoryCards = [
-    { name: 'Tees', path: 't-shirts', cat: 'T-Shirts' },
-    { name: 'Shirts', path: 'shirts', cat: 'Shirts' },
-    { name: 'Knitwear', path: 'knitwear', cat: 'Knitwear' },
-    { name: 'Jackets', path: 'jackets', cat: 'Jackets' },
-    { name: 'Trousers', path: 'trousers', cat: 'Trousers' },
-    { name: 'Sneakers', path: 'sneakers', cat: 'Sneakers' },
+    { name: 'Tees', path: 't-shirts', cat: 'T-Shirts', img: getProductBySlug('heavyweight-black-tee')?.img },
+    { name: 'Shirts', path: 'shirts', cat: 'Shirts', img: getProductBySlug('essential-oxford-shirt')?.img },
+    { name: 'Knitwear', path: 'knitwear', cat: 'Knitwear', img: getProductBySlug('heavyweight-hoodie')?.img },
+    { name: 'Jackets', path: 'jackets', cat: 'Jackets', img: getProductBySlug('biker-leather-jacket')?.img },
+    { name: 'Trousers', path: 'trousers', cat: 'Trousers', img: getProductBySlug('pleated-chino-trouser')?.img },
+    { name: 'Sneakers', path: 'sneakers', cat: 'Sneakers', img: getProductBySlug('runner-2-sneaker')?.img },
   ];
 
   const addLook = () => {
@@ -47,7 +47,7 @@ export default function Home() {
       notify('Please enter a valid email address', 'muted');
       return;
     }
-    notify('Welcome to the NOIR Private List — check inbox for NOIR10');
+    notify('Welcome to the BASE Private List — check inbox for BASE10');
     setCtaEmail('');
   };
 
@@ -56,73 +56,68 @@ export default function Home() {
       {/* ---- HERO ---- */}
       <section className="hero">
         <div className="hero-bg">
-          <img src={IMG('1519085360753-af0119f7cbe7', 2000)} alt="NOIR MEN — tailored overcoat" />
+          <img src="/images/hero-base.jpg?v=2" alt="BASE - بيز — Define Your Base" />
         </div>
         <div className="container hero-inner">
-          <div className="hero-grid">
-            <div className="hero-content">
-              <span className="hero-kicker">
-                Fall / Winter 26 &nbsp;·&nbsp; <b>The Uniform</b>
-              </span>
-              <h1 className="hero-title">
-                Quiet tailoring,<br />
-                built for <em>permanence.</em>
-              </h1>
+          <div className="hero-center">
+            <h1 className="hero-title">
+              Define<br />
+              Your Base
+            </h1>
+            <div className="hero-sub-row">
+              <svg className="hero-burst" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                <path
+                  fill="#c8f23a"
+                  d="M16 1l2.7 8.4 7.7-4.4-4.4 7.7L31 16l-8.4 2.7 4.4 7.7-7.7-4.4L16 31l-2.7-8.4-7.7 4.4 4.4-7.7L1 16l8.4-2.7-4.4-7.7 7.7 4.4Z"
+                />
+              </svg>
               <p className="hero-sub">
-                480gsm organic loopback, Italian calfskin, and double-faced wool. Outerwear and daily layers engineered without excess.
+                Timeless essentials designed<br />
+                to adapt, layer, and last
               </p>
-              <div className="hero-actions">
-                <Button to="/shop?flag=new" variant="white">
-                  Shop New In <IconArrowRight size={14} />
-                </Button>
-                <Button to="/category/jackets" variant="inv">
-                  Explore Outerwear
-                </Button>
-              </div>
-              <div className="hero-stats">
-                <div className="hero-stat">
-                  <b>{products.length}+</b>
-                  <span>Atelier pieces</span>
-                </div>
-                <div className="hero-stat">
-                  <b>480 GSM</b>
-                  <span>Loopback cotton</span>
-                </div>
-                <div className="hero-stat">
-                  <b>30 Days</b>
-                  <span>Free returns</span>
-                </div>
-              </div>
             </div>
-
-            {jackets && (
-              <Link to={`/product/${jackets.slug}`} className="hero-look-card">
-                <img src={jackets.img} alt={jackets.name} />
-                <div className="hero-look-info">
-                  <span className="hero-look-tag">Editorial Pick</span>
-                  <b>{jackets.name}</b>
-                  <small>{money(jackets.price)} · Inspect piece →</small>
-                </div>
-              </Link>
-            )}
           </div>
         </div>
+        <Link to="/shop?flag=new" className="hero-seal" aria-label="Shop New Arrivals">
+          <svg className="hero-seal-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <path id="base-seal-circle" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+            </defs>
+            <text>
+              <textPath href="#base-seal-circle" startOffset="0%">
+                DEFINE YOUR BASE · KEEP THE ESSENCE ·
+              </textPath>
+            </text>
+          </svg>
+          <svg className="hero-seal-star" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="currentColor" d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z" />
+          </svg>
+        </Link>
       </section>
 
       {/* ---- CATEGORY STRIP ---- */}
-      <section className="section-tight container">
+      <section className="section-tight container" style={{ paddingTop: 84 }}>
+        <div className="section-head" style={{ marginBottom: 28 }}>
+          <div>
+            <div className="sec-kicker">Curated Departments</div>
+            <h2 className="sec-title" style={{ fontSize: 32 }}>Shop by Category</h2>
+          </div>
+          <Link to="/shop" className="sec-link">
+            Explore all <IconArrowRight size={14} />
+          </Link>
+        </div>
         <div className="cat-strip">
-          {categoryCards.map((c) => {
+          {categoryCards.map((c, idx) => {
             const matches = products.filter((pp) => pp.category === c.cat);
-            const p = matches[0];
+            const imgSrc = c.img || matches[0]?.img;
             return (
-              <Link key={c.path} to={`/category/${c.path}`} className="cat-cell">
-                {p && <img src={p.img} alt={c.name} loading="lazy" />}
-                <div className="cat-cell-cap">
-                  <b>{c.name}</b>
-                  <small>{matches.length}</small>
-                </div>
-              </Link>
+              <CategorySlideCard
+                key={c.path}
+                cat={c}
+                idx={idx}
+                imgSrc={imgSrc}
+                count={matches.length}
+              />
             );
           })}
         </div>
@@ -133,7 +128,7 @@ export default function Home() {
         <div className="marquee-track">
           {[0, 1].map((n) => (
             <span key={n}>
-              Fall / Winter 26 <i>✦</i> Complimentary Shipping over {money(threshold)} <i>✦</i> 30-Day Returns <i>✦</i> 480gsm Loopback Terry <i>✦</i> Geelong Merino <i>✦</i> Use Code NOIR10 <i>✦</i> &nbsp;
+              Fall / Winter 26 <i>✦</i> Complimentary Shipping over {money(threshold)} <i>✦</i> 30-Day Returns <i>✦</i> 480gsm Loopback Terry <i>✦</i> Geelong Merino <i>✦</i> Use Code BASE10 <i>✦</i> &nbsp;
             </span>
           ))}
         </div>
@@ -221,7 +216,7 @@ export default function Home() {
             <div className="kicker">The Daily Layer</div>
             <h2 className="ed-title">Outerwear that earns its place in your wardrobe.</h2>
             <p className="ed-body">
-              From the full-length car coat to the matte-hardware nylon bomber, every NOIR piece shares one obsession:
+              From the full-length car coat to the matte-hardware nylon bomber, every BASE piece shares one obsession:
               fabric density, clean seam construction, and a silhouette that drapes effortlessly.
             </p>
             <Button to="/category/jackets" variant="ghost">
@@ -314,7 +309,7 @@ export default function Home() {
       <section className="cta-band">
         <div className="container">
           <div className="sec-kicker">Private Access</div>
-          <h2 className="cta-title">Join the NOIR List</h2>
+          <h2 className="cta-title">Join the BASE List</h2>
           <p className="cta-sub">
             Receive private early access to limited seasonal drops, restocks, and atelier notes.
           </p>
@@ -346,5 +341,120 @@ export default function Home() {
         </section>
       )}
     </>
+  );
+}
+
+function CategorySlideCard({ cat, idx, imgSrc, count }) {
+  const navigate = useNavigate();
+  const trackRef = useRef(null);
+  const dragRef = useRef({ active: false, startX: 0, max: 0, moved: false });
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [nudge, setNudge] = useState(false);
+
+  const knobSize = 30;
+  const pad = 3;
+
+  const getMax = () => {
+    const w = trackRef.current?.clientWidth || 0;
+    return Math.max(0, w - knobSize - pad * 2);
+  };
+
+  const triggerOpen = () => {
+    const max = getMax();
+    setUnlocked(true);
+    setDragging(false);
+    setOffset(max);
+    window.setTimeout(() => navigate(`/category/${cat.path}`), 150);
+  };
+
+  const onPointerDown = (e) => {
+    if (unlocked || e.button > 0) return;
+    e.preventDefault();
+    const max = getMax();
+    dragRef.current = { active: true, startX: e.clientX - offset, max, moved: false };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragRef.current.active || unlocked) return;
+    const raw = e.clientX - dragRef.current.startX;
+    const max = dragRef.current.max;
+    const next = Math.max(0, Math.min(max, raw));
+    if (next > 5) dragRef.current.moved = true;
+    setOffset(next);
+    if (max > 0 && next >= max * 0.72) {
+      dragRef.current.active = false;
+      triggerOpen();
+    }
+  };
+
+  const endDrag = () => {
+    if (!dragRef.current.active || unlocked) return;
+    const wasTap = !dragRef.current.moved;
+    dragRef.current.active = false;
+    setDragging(false);
+    setOffset(0);
+    if (wasTap) {
+      setNudge(true);
+      window.setTimeout(() => setNudge(false), 360);
+    }
+  };
+
+  const max = trackRef.current ? Math.max(1, trackRef.current.clientWidth - knobSize - pad * 2) : 100;
+  const progress = Math.min(1, offset / max);
+
+  return (
+    <article className="cat-cell">
+      <Link to={`/category/${cat.path}`} className="cat-cell-media">
+        {imgSrc && <img src={imgSrc} alt={cat.name} loading="lazy" />}
+        <span className="cat-cell-idx">{String(idx + 1).padStart(2, '0')}</span>
+      </Link>
+      <div className="cat-cell-cap">
+        <div className="cat-cell-meta">
+          <Link to={`/category/${cat.path}`} className="cat-cell-name">
+            {cat.name}
+          </Link>
+          <small>{count} {count === 1 ? 'piece' : 'pieces'}</small>
+        </div>
+        <div
+          ref={trackRef}
+          className={`cat-slider ${dragging ? 'dragging' : ''} ${unlocked ? 'unlocked' : ''} ${nudge ? 'nudge' : ''}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          <div className="cat-slider-fill" style={{ width: offset > 0 ? `${offset + knobSize + pad}px` : 0 }} />
+          <span
+            className="cat-slider-hint"
+            style={{
+              opacity: unlocked ? 1 : Math.max(0, 1 - progress * 1.7),
+              paddingLeft: unlocked ? 0 : 26,
+              paddingRight: unlocked ? 28 : 0,
+              color: unlocked ? 'var(--nm-ink)' : undefined,
+            }}
+          >
+            {unlocked ? 'Opening…' : 'Slide to open'}
+          </span>
+          <button
+            type="button"
+            className="cat-slider-knob"
+            style={{ transform: `translateX(${offset}px)` }}
+            aria-label={`Slide to open ${cat.name}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                triggerOpen();
+              }
+            }}
+          >
+            <IconArrowRight size={13} />
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
