@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { money, discountPct, slugify } from '../../utils/helpers';
 import { ProductBadges, Modal } from '../ui/UI';
-import { IconEye, IconHeart } from '../ui/Icons';
+import { IconClose, IconEye, IconHeart } from '../ui/Icons';
 
 /* ---------- Wishlist heart ---------- */
 export function WishlistButton({ slug, className = '' }) {
@@ -287,6 +287,7 @@ export function useFilters() {
   const [cat, setCat] = useState(params.get('cat') || '');
   const [flag, setFlag] = useState(params.get('flag') || '');
   const [size, setSize] = useState('');
+  const [color, setColor] = useState('');
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState(params.get('sort') || 'featured');
   const [maxPrice, setMaxPrice] = useState(450);
@@ -295,19 +296,21 @@ export function useFilters() {
     cat, setCat,
     flag, setFlag,
     size, setSize,
+    color, setColor,
     inStock, setInStock,
     sort, setSort,
     maxPrice, setMaxPrice,
   };
 }
 
-export function applyFilters(products, { cat, flag, size, inStock, maxPrice, sort }) {
+export function applyFilters(products, { cat, flag, size, color, inStock, maxPrice, sort }) {
   let out = products;
   if (cat) out = out.filter((p) => slugify(p.category) === slugify(cat));
   if (flag === 'new') out = out.filter((p) => p.isNew);
   if (flag === 'best') out = out.filter((p) => p.isBest);
   if (flag === 'sale') out = out.filter((p) => p.isSale);
   if (size) out = out.filter((p) => p.sizes.includes(size));
+  if (color) out = out.filter((p) => p.colors.includes(color));
   if (inStock) out = out.filter((p) => p.stock > 0);
   out = out.filter((p) => p.price <= maxPrice);
 
@@ -330,108 +333,230 @@ export function applyFilters(products, { cat, flag, size, inStock, maxPrice, sor
   return out;
 }
 
-const FILTER_SIZES = ['XS', 'S', 'M', 'L', 'XL', '30', '32', '34', '42', '43', 'One Size'];
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36', '40', '41', '42', '43', '44', '45', 'One Size'];
+const PRICE_PRESETS = [
+  { label: 'Under EGP 5k', val: 100 },
+  { label: 'Under EGP 10k', val: 200 },
+  { label: 'All prices', val: 450 },
+];
 
-export function FilterPanel({ products, state, open, onReset }) {
-  const { cat, setCat, flag, setFlag, size, setSize, inStock, setInStock, maxPrice, setMaxPrice } = state;
+export function FilterPanel({ products, state, open, onReset, onCloseMobile, resultCount, activeCount = 0 }) {
+  const { cat, setCat, flag, setFlag, size, setSize, color, setColor, inStock, setInStock, maxPrice, setMaxPrice } = state;
+  const [sections, setSections] = useState({
+    category: true,
+    collection: true,
+    color: true,
+    size: true,
+    price: true,
+  });
+
+  const toggleSec = (k) => setSections((s) => ({ ...s, [k]: !s[k] }));
   const cats = [...new Set(products.map((p) => p.category))];
   const count = (c) => products.filter((p) => p.category === c).length;
+  const availableSizes = [...new Set(products.flatMap((p) => p.sizes || []))].sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a);
+    const ib = SIZE_ORDER.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  const availableColors = [...new Set(products.flatMap((p) => p.colors || []))].slice(0, 14);
   const navigate = useNavigate();
 
-  const setCatAndQuery = (c) => {
-    setCat(c);
-    navigate(c ? `/shop?cat=${encodeURIComponent(c)}` : '/shop', { replace: false });
+  const updateUrlParams = (nextCat, nextFlag) => {
+    const q = new URLSearchParams();
+    if (nextCat) q.set('cat', nextCat);
+    if (nextFlag) q.set('flag', nextFlag);
+    const qs = q.toString();
+    navigate(qs ? `/shop?${qs}` : '/shop', { replace: false });
+  };
+
+  const pickCat = (c) => {
+    const nextCat = slugify(cat) === slugify(c) ? '' : c;
+    setCat(nextCat);
+    updateUrlParams(nextCat, flag);
+  };
+
+  const pickFlag = (fVal) => {
+    const nextFlag = flag === fVal ? '' : fVal;
+    setFlag(nextFlag);
+    updateUrlParams(cat, nextFlag);
   };
 
   return (
-    <aside className={`filter-panel ${open ? 'open' : ''}`}>
-      <div className="filter-group">
-        <h5>Category</h5>
-        {cats.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`filter-opt ${slugify(cat) === slugify(c) ? 'on' : ''}`}
-            onClick={() => setCatAndQuery(slugify(cat) === slugify(c) ? '' : c)}
-          >
-            <span>{c}</span> <span className="n">{count(c)}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="filter-group">
-        <h5>Collection</h5>
-        {[
-          { v: 'new', l: 'New Arrivals' },
-          { v: 'best', l: 'Signature Archive' },
-          { v: 'sale', l: 'Private Sale' },
-        ].map((fItem) => (
-          <button
-            key={fItem.v}
-            type="button"
-            className={`filter-opt ${flag === fItem.v ? 'on' : ''}`}
-            onClick={() => {
-              const next = flag === fItem.v ? '' : fItem.v;
-              setFlag(next);
-              navigate(next ? `/shop?flag=${next}` : '/shop');
-            }}
-          >
-            <span>{fItem.l}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="filter-group">
-        <h5>Size</h5>
-        <div className="flex-center" style={{ flexWrap: 'wrap', gap: 6 }}>
-          {FILTER_SIZES.map((s) => (
+    <aside className={`filter-panel ${open ? 'open' : ''}`} aria-label="Filter products">
+      <div className="filter-panel-head">
+        <div className="flex-center" style={{ gap: 8 }}>
+          <span className="filter-panel-title">Filters</span>
+          {activeCount > 0 && <span className="filter-badge">{activeCount}</span>}
+        </div>
+        <div className="flex-center" style={{ gap: 10 }}>
+          {activeCount > 0 && (
             <button
-              key={s}
               type="button"
-              className={`chip ${size === s ? 'on' : ''}`}
-              style={{ padding: '5px 11px', fontSize: 11 }}
-              onClick={() => setSize(size === s ? '' : s)}
+              className="filter-reset-btn"
+              onClick={() => {
+                onReset();
+                navigate('/shop');
+              }}
             >
-              {s}
+              Reset all
             </button>
-          ))}
+          )}
+          {onCloseMobile && (
+            <button type="button" className="filter-mobile-close" onClick={onCloseMobile} aria-label="Close filters">
+              <IconClose size={15} />
+            </button>
+          )}
         </div>
       </div>
 
       <div className="filter-group">
-        <h5>Up to {money(maxPrice)}</h5>
-        <input
-          type="range"
-          className="range-input"
-          min={40}
-          max={450}
-          step={5}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
-        />
-        <div className="flex-between faint small" style={{ marginTop: 6 }}>
-          <span>{money(40)}</span>
-          <span>{money(450)}</span>
-        </div>
+        <button type="button" className="filter-acc-btn" onClick={() => toggleSec('category')} aria-expanded={sections.category}>
+          <h5>Category</h5>
+          <span>{sections.category ? '−' : '+'}</span>
+        </button>
+        {sections.category && (
+          <div className="filter-group-body">
+            {cats.map((c) => {
+              const isOn = slugify(cat) === slugify(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className={`filter-opt ${isOn ? 'on' : ''}`}
+                  onClick={() => pickCat(c)}
+                >
+                  <span className="filter-opt-lbl">
+                    <i className="filter-dot" />
+                    {c}
+                  </span>
+                  <span className="n">{count(c)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      <div className="filter-group" style={{ borderBottom: 0 }}>
-        <label className="check">
-          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
+      <div className="filter-group">
+        <button type="button" className="filter-acc-btn" onClick={() => toggleSec('collection')} aria-expanded={sections.collection}>
+          <h5>Collection</h5>
+          <span>{sections.collection ? '−' : '+'}</span>
+        </button>
+        {sections.collection && (
+          <div className="filter-group-body filter-pills">
+            {[
+              { v: 'new', l: 'New Arrivals' },
+              { v: 'best', l: 'Signature Archive' },
+              { v: 'sale', l: 'Private Sale' },
+            ].map((fItem) => (
+              <button
+                key={fItem.v}
+                type="button"
+                className={`chip ${flag === fItem.v ? 'on' : ''}`}
+                style={{ padding: '6px 12px', fontSize: 11.5 }}
+                onClick={() => pickFlag(fItem.v)}
+              >
+                {fItem.l}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="filter-group">
+        <button type="button" className="filter-acc-btn" onClick={() => toggleSec('color')} aria-expanded={sections.color}>
+          <h5>Color {color ? `· ${color}` : ''}</h5>
+          <span>{sections.color ? '−' : '+'}</span>
+        </button>
+        {sections.color && (
+          <div className="filter-group-body filter-colors">
+            {availableColors.map((c) => {
+              const isOn = color === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className={`filter-swatch ${isOn ? 'on' : ''}`}
+                  style={{ background: COLOR_HEX(c) }}
+                  title={c}
+                  aria-label={`Filter by color ${c}`}
+                  onClick={() => setColor(isOn ? '' : c)}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="filter-group">
+        <button type="button" className="filter-acc-btn" onClick={() => toggleSec('size')} aria-expanded={sections.size}>
+          <h5>Size {size ? `· ${size}` : ''}</h5>
+          <span>{sections.size ? '−' : '+'}</span>
+        </button>
+        {sections.size && (
+          <div className="filter-group-body filter-pills">
+            {availableSizes.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className={`filter-size-pill ${size === s ? 'on' : ''}`}
+                onClick={() => setSize(size === s ? '' : s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="filter-group">
+        <button type="button" className="filter-acc-btn" onClick={() => toggleSec('price')} aria-expanded={sections.price}>
+          <h5>Up to {money(maxPrice)}</h5>
+          <span>{sections.price ? '−' : '+'}</span>
+        </button>
+        {sections.price && (
+          <div className="filter-group-body">
+            <input
+              type="range"
+              className="range-input"
+              min={35}
+              max={450}
+              step={5}
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+            />
+            <div className="flex-between faint small" style={{ marginTop: 6 }}>
+              <span>{money(35)}</span>
+              <span>{money(450)}</span>
+            </div>
+            <div className="filter-pills" style={{ marginTop: 10 }}>
+              {PRICE_PRESETS.map((p) => (
+                <button
+                  key={p.val}
+                  type="button"
+                  className={`filter-preset ${maxPrice === p.val ? 'on' : ''}`}
+                  onClick={() => setMaxPrice(p.val)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="filter-group" style={{ borderBottom: 0, paddingBottom: 4 }}>
+        <label className="filter-toggle">
           <span>In stock only</span>
+          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
         </label>
       </div>
 
-      <button
-        type="button"
-        className="filter-clear"
-        onClick={() => {
-          onReset();
-          navigate('/shop');
-        }}
-      >
-        Clear all filters
-      </button>
+      {onCloseMobile && resultCount != null && (
+        <button type="button" className="btn btn-primary btn-block filter-mobile-apply" onClick={onCloseMobile}>
+          Show {resultCount} {resultCount === 1 ? 'piece' : 'pieces'}
+        </button>
+      )}
     </aside>
   );
 }

@@ -16,6 +16,7 @@ export function ShopPage({ category = '' }) {
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const f = useFilters();
   const [sideOpen, setSideOpen] = useState(false);
+  const [desktopFilters, setDesktopFilters] = useState(true);
   const [cols, setCols] = useState(4);
   const [page, setPage] = useState(1);
 
@@ -32,6 +33,10 @@ export function ShopPage({ category = '' }) {
     setPage(1);
   }, [urlFlag]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [f.size, f.color, f.inStock, f.maxPrice, f.sort]);
+
   const filtered = useMemo(() => applyFilters(products, f), [products, f]);
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const pageItems = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -40,6 +45,7 @@ export function ShopPage({ category = '' }) {
     f.setCat('');
     f.setFlag('');
     f.setSize('');
+    f.setColor('');
     f.setInStock(false);
     f.setMaxPrice(450);
     setPage(1);
@@ -56,12 +62,29 @@ export function ShopPage({ category = '' }) {
     ? 'Private Sale'
     : 'Shop All';
 
+  const syncUrl = (nextCat, nextFlag) => {
+    const q = new URLSearchParams();
+    if (nextCat && !category) q.set('cat', nextCat);
+    if (nextFlag) q.set('flag', nextFlag);
+    const qs = q.toString();
+    navigate(qs ? `/shop?${qs}` : category ? `/category/${category}` : '/shop');
+  };
+
   const activeChips = [];
-  if (f.cat && !category) activeChips.push({ label: `Category: ${f.cat}`, clear: () => { f.setCat(''); navigate('/shop'); } });
-  if (f.flag) activeChips.push({ label: `Collection: ${f.flag}`, clear: () => { f.setFlag(''); navigate('/shop'); } });
+  if (f.cat && !category) activeChips.push({ label: `Category: ${f.cat}`, clear: () => { f.setCat(''); syncUrl('', f.flag); } });
+  if (f.flag) activeChips.push({ label: `Collection: ${f.flag}`, clear: () => { f.setFlag(''); syncUrl(f.cat, ''); } });
+  if (f.color) activeChips.push({ label: `Color: ${f.color}`, clear: () => f.setColor('') });
   if (f.size) activeChips.push({ label: `Size: ${f.size}`, clear: () => f.setSize('') });
   if (f.inStock) activeChips.push({ label: 'In stock', clear: () => f.setInStock(false) });
   if (f.maxPrice < 450) activeChips.push({ label: `Under ${money(f.maxPrice)}`, clear: () => f.setMaxPrice(450) });
+
+  const toggleFilters = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+      setSideOpen((v) => !v);
+    } else {
+      setDesktopFilters((v) => !v);
+    }
+  };
 
   return (
     <>
@@ -81,9 +104,14 @@ export function ShopPage({ category = '' }) {
             <span className="shop-count">
               {filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'}
             </span>
-            <button type="button" className={`chip ${sideOpen ? 'on' : ''}`} onClick={() => setSideOpen(!sideOpen)}>
+            <button
+              type="button"
+              className={`chip ${activeChips.length > 0 ? 'on' : ''}`}
+              onClick={toggleFilters}
+            >
               <IconSliders size={14} />
-              {sideOpen ? 'Hide' : 'Filters'}
+              <span>Filters</span>
+              {activeChips.length > 0 && <span className="filter-chip-cnt">{activeChips.length}</span>}
             </button>
           </div>
           <div className="flex-center" style={{ gap: 16 }}>
@@ -107,11 +135,32 @@ export function ShopPage({ category = '' }) {
                 <IconClose size={12} />
               </button>
             ))}
+            {activeChips.length > 1 && (
+              <button
+                type="button"
+                className="filter-clear"
+                style={{ marginTop: 0, marginLeft: 4 }}
+                onClick={() => {
+                  resetAll();
+                  navigate('/shop');
+                }}
+              >
+                Clear all
+              </button>
+            )}
           </div>
         )}
 
-        <div className="filter-layout">
-          <FilterPanel products={products} state={f} open={sideOpen} onReset={resetAll} />
+        <div className={`filter-layout ${desktopFilters ? '' : 'collapsed'}`}>
+          <FilterPanel
+            products={products}
+            state={f}
+            open={sideOpen}
+            onReset={resetAll}
+            onCloseMobile={() => setSideOpen(false)}
+            resultCount={filtered.length}
+            activeCount={activeChips.length}
+          />
           <div>
             <ProductGrid
               products={pageItems}

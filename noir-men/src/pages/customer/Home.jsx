@@ -56,7 +56,7 @@ export default function Home() {
       {/* ---- HERO ---- */}
       <section className="hero">
         <div className="hero-bg">
-          <img src="/images/hero-base.jpg?v=2" alt="BASE - بيز — Define Your Base" />
+          <img src={`${import.meta.env.BASE_URL}images/hero-base.jpg?v=2`} alt="BASE - بيز — Define Your Base" />
         </div>
         <div className="container hero-inner">
           <div className="hero-center">
